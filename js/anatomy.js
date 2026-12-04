@@ -42,7 +42,7 @@ const AnatomyModule = {
                                 </div>
                                 <div class="zone-sub">${z.subtitle}</div>
                             </div>
-                            <span style="color:var(--text-muted); font-size:0.75rem;">▼</span>
+                            <span class="zone-chevron">▼</span>
                         </button>
                         <div class="zone-parts">
                             ${zParts.map(p => `
@@ -59,6 +59,7 @@ const AnatomyModule = {
 
         container.querySelectorAll('[data-toggle-zone]').forEach(btn => {
             btn.addEventListener('click', () => {
+                this.stopTour();
                 const zid = btn.dataset.toggleZone;
                 this.openZone(zid);
                 const firstPart = window.VKVB2T_DATA.parts.find(p => p.zone === zid);

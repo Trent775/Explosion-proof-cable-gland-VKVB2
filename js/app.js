@@ -49,7 +49,7 @@ const App = {
         if (!this.allScenes.includes(sceneId)) return;
 
         this.currentScene = sceneId;
-        if (updateHash) history.replaceState(null, '', `#${sceneId}`);
+        if (updateHash) { try { history.replaceState(null, '', `#${sceneId}`); } catch (e) {} }
 
         document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === `scene-${sceneId}`));
         document.querySelectorAll('.stage-btn').forEach(btn => {

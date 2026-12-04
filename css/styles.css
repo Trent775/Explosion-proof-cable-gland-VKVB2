@@ -309,13 +309,21 @@ body:not(.client-mode) .client-only { display: none !important; }
 .stage-viewport { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .scene {
     position: absolute; inset: 0;
+    z-index: 1;
     padding: clamp(1rem, 1.8vw, 2rem) clamp(1.2rem, 2.5vw, 3rem);
     display: flex; flex-direction: column;
-    opacity: 0; visibility: hidden; transform: translateY(12px);
+    opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(12px);
     transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s;
     overflow-y: auto;
 }
-.scene.active { opacity: 1; visibility: visible; transform: translateY(0); }
+.scene:not(.active),
+.scene:not(.active) * {
+    pointer-events: none !important;
+}
+.scene.active {
+    z-index: 10;
+    opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0);
+}
 
 .scene-inner {
     width: 100%; max-width: min(96vw, 1980px); margin: 0 auto;
@@ -527,7 +535,9 @@ body:not(.client-mode) .client-only { display: none !important; }
 
 .anatomy-workspace { display: grid; grid-template-columns: minmax(250px, 315px) 1fr minmax(310px, 415px); gap: 1.1rem; flex: 1; min-height: 0; }
 .zones-panel { padding: 1rem; display: flex; flex-direction: column; gap: 0.58rem; overflow-y: auto; }
-.zone-box { border-radius: 11px; background: var(--glass-inner); border: 1px solid var(--border); overflow: hidden; transition: border-color 0.2s; }
+.zone-box { flex-shrink: 0; border-radius: 11px; background: var(--glass-inner); border: 1px solid var(--border); overflow: hidden; transition: border-color 0.2s; }
+.zone-chevron { color: var(--text-muted); font-size: 0.75rem; transition: transform 0.22s ease; }
+.zone-box.open .zone-chevron { transform: rotate(180deg); color: var(--ex-gold); }
 .zone-box.open { border-color: var(--z-color, var(--cyan)); box-shadow: 0 0 18px rgba(56, 189, 248, 0.12); }
 .zone-btn {
     width: 100%; text-align: left; background: transparent; border: none; color: #fff;
@@ -680,44 +690,43 @@ body:not(.client-mode) .client-only { display: none !important; }
     overflow: hidden;
 }
 
-/* Двойной бронежилет от бага backdrop-filter + preserve-3d:
-   скрытая грань гасится в opacity:0 в точке 90° — ноль зеркального просвечивания! */
+/* Безопасный кроссбраузерный Flip (Firefox + Chrome + Edge):
+   не переопределяет visibility родительской сцены, не просвечивает сквозь стекло */
 .flip-front {
-    transform: rotateY(0deg) translateZ(1px);
+    transform: rotateY(0deg);
     background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
     border-top: 3px solid var(--crimson);
     opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 0.22s ease 0.14s, visibility 0.22s ease 0.14s, border-color 0.25s;
+    z-index: 2;
+    transition: opacity 0.2s ease 0.14s, border-color 0.25s;
 }
 .flip-card:hover .flip-front { border-color: rgba(244, 63, 94, 0.55); }
 .flip-card.flipped .flip-front {
     opacity: 0;
-    visibility: hidden;
+    z-index: 1;
     pointer-events: none;
-    transition: opacity 0.16s ease 0s, visibility 0.16s ease 0s;
+    transition: opacity 0.14s ease 0s;
 }
 
 .flip-back {
-    transform: rotateY(180deg) translateZ(1px);
-    background: linear-gradient(150deg, rgba(16, 185, 129, 0.20) 0%, rgba(11, 28, 56, 0.58) 55%, rgba(6, 15, 32, 0.72) 100%);
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    transform: rotateY(180deg);
+    background: linear-gradient(150deg, rgba(16, 185, 129, 0.22) 0%, rgba(11, 28, 56, 0.64) 55%, rgba(6, 15, 32, 0.78) 100%);
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
     border-top: 3px solid var(--emerald);
-    border-color: rgba(16, 185, 129, 0.32);
+    border-color: rgba(16, 185, 129, 0.36);
     opacity: 0;
-    visibility: hidden;
+    z-index: 1;
     pointer-events: none;
-    transition: opacity 0.16s ease 0s, visibility 0.16s ease 0s;
+    transition: opacity 0.14s ease 0s;
 }
 .flip-card.flipped .flip-back {
     opacity: 1;
-    visibility: visible;
+    z-index: 2;
     pointer-events: auto;
-    transition: opacity 0.22s ease 0.14s, visibility 0.22s ease 0.14s;
+    transition: opacity 0.2s ease 0.14s;
 }
 
 .flip-quote { font-size: 0.96rem; font-weight: 700; line-height: 1.42; color: #fff; }
