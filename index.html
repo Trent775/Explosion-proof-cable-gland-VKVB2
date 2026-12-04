@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ГОФРОМАТИК ACADEMY · Взрывозащищённый кабельный ввод ВКВБ2Т | АО «ЗЭТА»</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- АТМОСФЕРНЫЙ СВЕТОВОЙ СЛОЙ ДЛЯ НАСТОЯЩЕГО TECHNO GLASSMORPHISM -->
+    <div class="ambient-canvas" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
+        <div class="ambient-orb orb-4"></div>
+        <div class="ambient-grid"></div>
+        <div class="ambient-noise"></div>
+    </div>
+    <div class="app-shell">
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="top-bar">
+            <div class="brand-box">
+                <div class="brand-mark">Ex</div>
+                <div class="brand-text">
+                    <span class="brand-title">ГОФРОМАТИК <span class="gold">ВКВБ2Т</span></span>
+                    <span class="brand-sub">АО «ЗЭТА» · Продуктовый шоурум и тренажёр</span>
+                </div>
+            </div>
+
+            <nav class="mission-nav" id="mission-nav" aria-label="Этапы изучения">
+                <button class="stage-btn active" data-scene="hero"><span class="stage-num">1</span>Обзор</button>
+                <button class="stage-btn" data-scene="physics"><span class="stage-num">2</span>Физика и климат</button>
+                <button class="stage-btn" data-scene="anatomy"><span class="stage-num">3</span>Анатомия (12)</button>
+                <button class="stage-btn training-only" data-scene="battle"><span class="stage-num">4</span>Аргументы и рынок</button>
+                <button class="stage-btn" data-scene="configurator"><span class="stage-num">5</span>Подбор 216 SKU</button>
+                <button class="stage-btn" data-scene="simulator"><span class="stage-num">6</span><span id="stage6-label">Кейсы продаж</span></button>
+            </nav>
+
+            <div class="top-controls">
+                <div class="mode-switch" title="Переключение между обучением менеджеров и презентацией заказчику">
+                    <button class="mode-pill active" data-mode="training">Обучение</button>
+                    <button class="mode-pill" data-mode="client">Клиенту</button>
+                </div>
+                <button id="btn-audio" class="icon-btn" title="Опциональный голосовой гид (audio/*.mp3)">🔇 Аудио</button>
+                <button id="btn-fs" class="icon-btn" title="На весь экран (F11)">⛶ Экран</button>
+            </div>
+        </header>
+
+        <!-- ОСНОВНАЯ СЦЕНА -->
+        <main class="stage-viewport">
+
+            <!-- СЦЕНА 1: ОБЛОЖКА-ШОУРУМ -->
+            <section id="scene-hero" class="scene active">
+                <div class="scene-inner">
+                    <div class="hero-grid">
+                        <div>
+                            <div class="hero-badge">⚡ НОВИНКА ЛИНЕЙКИ АО «ЗЭТА» · ТМ ГОФРОМАТИК</div>
+                            <h1 class="hero-h1">ВКВБ2Т — Ex-ввод для бронированного кабеля в трубе</h1>
+                            <p class="hero-sub">
+                                Надёжный ввод и фиксация бронированного кабеля из стальной трубы в корпус взрывозащищённого оборудования II группы с двойной герметизацией <b>IP68</b> и непрерывным контуром заземления.
+                            </p>
+
+                            <div class="hero-metrics">
+                                <div class="metric-card gold-border">
+                                    <div class="metric-val">1Ex db / eb IIC Gb X</div>
+                                    <div class="metric-lbl">ТР ТС 012/2011 · ГОСТ 31610.0-2019 · ГОСТ IEC 60079-1</div>
+                                </div>
+                                <div class="metric-card emerald-border">
+                                    <div class="metric-val">IP68 · УХЛ1</div>
+                                    <div class="metric-lbl">Силикон: −60…+130 °C · Резина МБС: −40…+100 °C</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="metric-val">ЛС 59-1 / 08Х18Н10</div>
+                                    <div class="metric-lbl">Цельный шестигранный пруток · Никель Нб6 или нерж. сталь</div>
+                                </div>
+                                <div class="metric-card violet-border">
+                                    <div class="metric-val">216 артикулов</div>
+                                    <div class="metric-lbl">Вход M16–M63 / K3/8–K2 (NPT) → Труба M20–M75 / G1/2–G2 1/2</div>
+                                </div>
+                            </div>
+
+                            <div class="hero-actions">
+                                <button class="btn-primary" data-goto="physics">Разобрать конструкцию и физику →</button>
+                                <button class="btn-secondary" data-goto="anatomy">Сразу к сборке 12 деталей</button>
+                                <button class="btn-secondary" data-goto="configurator">Подобрать артикул / аналог КОВТВ</button>
+                            </div>
+                        </div>
+
+                        <div class="hero-showcase glass tech-frame" id="hero-showcase">
+                            <div class="showcase-stage">
+                                <img id="hero-img" class="showcase-img" src="img/hero_3d_ex.png" alt="Взрывозащищённый кабельный ввод ВКВБ2Т ГОФРОМАТИК">
+                            </div>
+                            <div class="showcase-bar">
+                                <div class="view-pills">
+                                    <button class="view-pill active" data-hero="3d">3D-рендер Ex</button>
+                                    <button class="view-pill" data-hero="photo1">Фото: трубный узел</button>
+                                    <button class="view-pill" data-hero="photo2">Фото: резьба D1</button>
+                                </div>
+                                <span class="hero-tu-tag">ТУ 27.33.13.130-048-99856433-2021</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СЦЕНА 2: ФИЗИКА ЗАДАЧИ + МАТЕРИАЛЫ И КЛИМАТ -->
+            <section id="scene-physics" class="scene">
+                <div class="scene-inner">
+                    <div class="scene-head">
+                        <div>
+                            <div class="kicker">ИНЖЕНЕРНАЯ ЗАДАЧА И КЛИМАТИЧЕСКОЕ ИСПОЛНЕНИЕ</div>
+                            <h2 class="scene-title">4 физических барьера защиты + подбор под среду</h2>
+                        </div>
+                        <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">Кликайте по слоям слева — подсвечиваются активные узлы на реальном разрезе</span>
+                    </div>
+
+                    <div class="physics-layout">
+                        <div class="physics-left" id="physics-layers-list"></div>
+
+                        <div class="physics-right">
+                            <div class="physics-visual glass tech-frame">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span id="phys-active-title" style="font-weight:800; font-size:1rem;"></span>
+                                    <span id="phys-active-badge" class="insp-badge"></span>
+                                </div>
+                                <div class="cutaway-monitor" id="phys-cutaway"></div>
+                                <div class="physics-detail-row">
+                                    <div class="detail-box">
+                                        <div class="detail-lbl">КАК РАБОТАЕТ УЗЕЛ ВКВБ2Т</div>
+                                        <div class="detail-txt" id="phys-detail"></div>
+                                    </div>
+                                    <div class="detail-box risk-box">
+                                        <div class="detail-lbl">РИСК БЕЗ ЭТОГО БАРЬЕРА</div>
+                                        <div class="detail-txt" id="phys-risk"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="climate-panel glass">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                                    <div style="font-weight:800; font-size:0.95rem;">🌡️ Материалы корпуса, уплотнители и климат (УХЛ1)</div>
+                                    <span class="mono" style="font-size:0.74rem; color:var(--cyan);">МБС (Р): −40…+100 °C · Силикон (С): −60…+130 °C</span>
+                                </div>
+                                <div class="climate-tabs" id="climate-tabs"></div>
+                                <div class="climate-grid" id="climate-output"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СЦЕНА 3: АНАТОМИЯ 12 ДЕТАЛЕЙ (4 ЗОНЫ) -->
+            <section id="scene-anatomy" class="scene">
+                <div class="scene-inner">
+                    <div class="anatomy-toolbar glass">
+                        <div class="mode-tabs">
+                            <button class="mode-tab active" data-lab="cad">⚙️ CAD-сборка 0–100%</button>
+                            <button class="mode-tab" data-lab="photo">📷 Живой комплект (фото)</button>
+                            <button class="mode-tab" data-lab="dims">📐 Чертёж D1–D4 / S1–S4</button>
+                        </div>
+
+                        <div class="slider-controls" id="cad-controls">
+                            <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">Собран</span>
+                            <input type="range" id="explode-slider" min="0" max="100" value="100">
+                            <span class="mono" style="font-size:0.72rem; color:var(--ex-gold);">Разбор</span>
+                            <button class="mini-btn" id="btn-assemble">Собрать</button>
+                            <button class="mini-btn" id="btn-explode">Разобрать</button>
+                            <button class="mini-btn accent" id="btn-tour">▶ Тур 1→12</button>
+                        </div>
+                    </div>
+
+                    <div class="anatomy-workspace">
+                        <!-- 4 смысловые зоны -->
+                        <aside class="zones-panel glass" id="zones-list"></aside>
+
+                        <!-- Центральная сцена -->
+                        <div class="lab-center glass tech-frame">
+                            <div class="lab-stage" id="lab-stage">
+                                <div class="calib-badge" id="calib-badge">КАЛИБРОВКА ХОТСПОТОВ (Ctrl+Shift+K): кликните на деталь</div>
+                                <!-- Режим 1: CAD-спрайты -->
+                                <div class="cad-viewport" id="cad-viewport"></div>
+                                <!-- Режим 2: Живое фото kit_real.jpg -->
+                                <div class="kit-photo-wrap" id="kit-photo-wrap" style="display:none;">
+                                    <img id="kit-real-img" src="img/kit_real.jpg" alt="Комплект 12 деталей ВКВБ2Т">
+                                    <div id="kit-hotspots"></div>
+                                </div>
+                                <!-- Режим 3: Чертёж размеров -->
+                                <div class="dims-wrap" id="dims-wrap" style="display:none;">
+                                    <img src="img/scheme_dims.jpg" alt="Габаритный чертёж ВКВБ2Т">
+                                    <div class="dims-legend">
+                                        <span class="dim-chip"><b>D1</b> — Входная резьба (M / K)</span>
+                                        <span class="dim-chip"><b>D2</b> — Внутр. оболочка кабеля</span>
+                                        <span class="dim-chip"><b>D3</b> — Наруж. оболочка кабеля</span>
+                                        <span class="dim-chip"><b>D4</b> — Трубная резьба (M / G)</span>
+                                        <span class="dim-chip"><b>S1–S4</b> — Размеры под ключ</span>
+                                        <span class="dim-chip"><b>Lp / Lpm / L</b> — Длины резьб и общая</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="parts-strip" id="parts-strip"></div>
+                        </div>
+
+                        <!-- Карточка детали -->
+                        <aside class="inspector-panel glass" id="part-inspector"></aside>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СЦЕНА 4: ВОЗРАЖЕНИЯ И КОНКУРЕНТЫ (ТОЛЬКО РЕЖИМ ОБУЧЕНИЯ) -->
+            <section id="scene-battle" class="scene training-only">
+                <div class="scene-inner">
+                    <div class="scene-head">
+                        <div>
+                            <div class="kicker">КОММЕРЧЕСКАЯ ПОДГОТОВКА МЕНЕДЖЕРА</div>
+                            <h2 class="scene-title">Отработка возражений + карта конкурентов РФ</h2>
+                        </div>
+                        <span class="mono" style="font-size:0.78rem; color:var(--ex-gold);">Нажмите на карточку слева, чтобы перевернуть · Выберите бренд справа</span>
+                    </div>
+
+                    <div class="battle-grid">
+                        <div class="objections-col" id="objections-grid"></div>
+
+                        <div class="comp-panel glass">
+                            <div class="comp-table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Производитель</th>
+                                            <th>Взрывозащита</th>
+                                            <th>Трубный броне-Ex</th>
+                                            <th>Эшелон</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="comp-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="battlecard-box" id="comp-battlecard"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СЦЕНА 5: КОНФИГУРАТОР 216 SKU + АНАЛОГИ КОВТВ -->
+            <section id="scene-configurator" class="scene">
+                <div class="scene-inner">
+                    <div class="cfg-top-bar">
+                        <div>
+                            <div class="kicker">РАБОЧИЙ ИНСТРУМЕНТ ПОДБОРА · ДОБАВЬТЕ В ЗАКЛАДКИ (#configurator)</div>
+                            <h2 class="scene-title">Конфигуратор 216 артикулов и прямая замена КОВТВ</h2>
+                        </div>
+                        <div class="mode-tabs">
+                            <button class="mode-tab active" data-cfgtab="skus">🧩 Подбор из 216 SKU</button>
+                            <button class="mode-tab" data-cfgtab="kovtv">🔁 Замена ГОРЭЛТЕХ КОВТВ</button>
+                        </div>
+                    </div>
+
+                    <!-- Вкладка 5А: 216 SKU -->
+                    <div id="cfg-panel-skus" style="display:flex; flex-direction:column; gap:0.85rem; flex:1; min-height:0;">
+                        <div class="glass formula-strip" id="formula-strip"></div>
+
+                        <div class="glass cfg-filters">
+                            <div class="flt-group">
+                                <label>Материал корпуса</label>
+                                <select id="flt-mat">
+                                    <option value="">Все (Л и Н)</option>
+                                    <option value="Л">Л — Латунь никел. (ЛС 59-1)</option>
+                                    <option value="Н">Н — Нержавейка (08Х18Н10)</option>
+                                </select>
+                            </div>
+                            <div class="flt-group">
+                                <label>Уплотнитель / Климат</label>
+                                <select id="flt-seal">
+                                    <option value="">Все (Р и С)</option>
+                                    <option value="С">С — Силикон (−60…+130 °C)</option>
+                                    <option value="Р">Р — Резина МБС (−40…+100 °C)</option>
+                                </select>
+                            </div>
+                            <div class="flt-group">
+                                <label>Входная резьба D1</label>
+                                <select id="flt-d1"><option value="">Любая D1</option></select>
+                            </div>
+                            <div class="flt-group">
+                                <label>Трубная резьба D4</label>
+                                <select id="flt-d4"><option value="">Любая D4</option></select>
+                            </div>
+                            <div class="flt-group">
+                                <label>Наруж. Ø кабеля D3 (мм)</label>
+                                <input type="number" id="flt-d3" placeholder="Напр. 22" min="7" max="57" step="0.5">
+                            </div>
+                            <div class="flt-group">
+                                <label>Поиск артикула / текста</label>
+                                <input type="text" id="flt-q" placeholder="zeta33740 или G1">
+                            </div>
+                            <div style="display:flex; gap:0.4rem;">
+                                <button class="mini-btn" id="btn-reset-flt">Сброс</button>
+                                <button class="mini-btn accent" id="btn-export-csv">⬇ CSV</button>
+                            </div>
+                        </div>
+
+                        <div class="glass sku-table-panel">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+                                <span id="sku-count" class="mono" style="font-size:0.8rem; color:var(--cyan);"></span>
+                                <span style="font-size:0.76rem; color:var(--text-muted);">Нажмите на строку, чтобы подсветить её формулу сверху, или «Копировать» для КП</span>
+                            </div>
+                            <div class="sku-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Артикул</th>
+                                            <th>Наименование</th>
+                                            <th>Вход D1</th>
+                                            <th>D2 (вн.), мм</th>
+                                            <th>Броня B, мм</th>
+                                            <th>D3 (нар.), мм</th>
+                                            <th>Труба D4</th>
+                                            <th>Ключи S1–S4</th>
+                                            <th>Lp/Lpm/L</th>
+                                            <th>В КП</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sku-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Вкладка 5Б: Аналоги КОВТВ -->
+                    <div id="cfg-panel-kovtv" style="display:none; flex-direction:column; gap:0.85rem; flex:1; min-height:0;">
+                        <div class="glass" style="padding:0.85rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem;">
+                            <div style="display:flex; gap:0.8rem; align-items:center; flex-wrap:wrap;">
+                                <div class="mode-tabs" id="kovtv-mat-tabs">
+                                    <button class="mode-tab active" data-kmat="Л">Никелированная латунь (Л)</button>
+                                    <button class="mode-tab" data-kmat="Н">Нержавейка 08Х18Н10 (Н)</button>
+                                </div>
+                                <div class="mode-tabs" id="kovtv-seal-tabs">
+                                    <button class="mode-tab active" data-kseal="С">Силикон −60…+130 °C (С)</button>
+                                    <button class="mode-tab" data-kseal="Р">Резина МБС −40…+100 °C (Р)</button>
+                                </div>
+                            </div>
+                            <input type="text" id="kovtv-search" placeholder="Поиск КОВТВ..." style="background:rgba(6,11,22,0.85); border:1px solid var(--border-strong); color:#fff; padding:0.48rem 0.75rem; border-radius:7px; font-size:0.82rem;">
+                        </div>
+
+                        <div class="glass sku-table-panel">
+                            <div class="sku-scroll">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ГОРЭЛТЕХ (КОВТВ)</th>
+                                            <th>Вход D1 → Труба D4</th>
+                                            <th>Кабель D2 / D3, мм</th>
+                                            <th>Броня B, мм</th>
+                                            <th>Артикул ЗЭТА</th>
+                                            <th>Наименование ГОФРОМАТИК</th>
+                                            <th>В КП</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="kovtv-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СЦЕНА 6: БОЕВЫЕ КЕЙСЫ (ОБУЧЕНИЕ) / СЦЕНАРИИ ПРИМЕНЕНИЯ (КЛИЕНТУ) -->
+            <section id="scene-simulator" class="scene">
+                <div class="scene-inner">
+                    <!-- Режим обучения: 3 боевых кейса -->
+                    <div class="training-only" style="display:flex; flex-direction:column; gap:1rem; flex:1; min-height:0;">
+                        <div class="scene-head">
+                            <div>
+                                <div class="kicker">ЗАКРЕПЛЕНИЕ НАВЫКА ЗА 2 МИНУТЫ</div>
+                                <h2 class="scene-title">Боевой симулятор входящих заявок</h2>
+                            </div>
+                            <div id="sim-progress" class="insp-badge">Пройдено: 0 / 3</div>
+                        </div>
+                        <div class="sim-grid" id="sim-container"></div>
+                    </div>
+
+                    <!-- Режим клиента: целевые отрасли + экосистема ГОФРОМАТИК (без ложных референсов!) -->
+                    <div class="client-only" style="display:flex; flex-direction:column; gap:1rem; flex:1; min-height:0;">
+                        <div class="scene-head">
+                            <div>
+                                <div class="kicker">ОТРАСЛЕВОЕ ПРИМЕНЕНИЕ И ЭКОСИСТЕМА СПК</div>
+                                <h2 class="scene-title">Где работает ВКВБ2Т и как ускорить проектирование</h2>
+                            </div>
+                        </div>
+                        <div class="client-grid" id="client-scenarios-grid"></div>
+                        <div class="glass eco-banner">
+                            <div>
+                                <div class="kicker">3D И BIM-МОДЕЛИ</div>
+                                <div style="font-weight:700; font-size:0.92rem;">Revit и NanoCAD</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">Готовая геометрия и атрибуты спецификации — без ручной отрисовки узлов.</div>
+                            </div>
+                            <div>
+                                <div class="kicker">ОНЛАЙН-ПОДБОР</div>
+                                <div style="font-weight:700; font-size:0.92rem;">Конфигуратор на nzeta.ru</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">Подбор совместимой трубной трассы и аналогов в режиме одного окна.</div>
+                            </div>
+                            <div>
+                                <div class="kicker">ПРОИЗВОДСТВО В РФ</div>
+                                <div style="font-weight:700; font-size:0.92rem;">Полный цикл АО «ЗЭТА»</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">Собственная металлообработка, стабильные сроки и федеральная дистрибуция.</div>
+                            </div>
+                            <div>
+                                <div class="kicker">ПОДДЕРЖКА ПРОЕКТОВ</div>
+                                <div style="font-weight:700; font-size:0.92rem;">pro.nzeta.ru</div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">Полный пакет ТУ/сертификатов, техсопровождение и защита проекта.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+        <footer class="bottom-bar">
+            <span id="bottom-hint">Стрелки ← / → для переключения сцен · В режиме «Живой комплект» доступна калибровка хотспотов (Ctrl+Shift+K)</span>
+            <div class="nav-arrows">
+                <button class="mini-btn" id="btn-prev">← Назад</button>
+                <button class="mini-btn accent" id="btn-next">Далее →</button>
+            </div>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">Скопировано</div>
+
+    <!-- Модульные данные и движок -->
+    <script src="data/vkvb2t_skus.js"></script>
+    <script src="data/vkvb2t_core.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/anatomy.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/configurator.js"></script>
+    <script src="js/simulator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
