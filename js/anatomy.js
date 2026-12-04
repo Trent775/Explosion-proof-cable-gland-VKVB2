@@ -1,13 +1,14 @@
 // ============================================================================
-// СЦЕНА 3: АНАТОМИЯ ВКВБ2Т — 12 ДЕТАЛЕЙ В 4 СМЫСЛОВЫХ ЗОНАХ
-// 1. CAD-сборка 0–100% на реальных спрайтах из Схема 1.jpg + автотур 1→12
-// 2. Живое фото комплекта (kit_real.jpg) + ResizeObserver радар хотспотов
-// 3. Чертёж размеров (scheme_dims.jpg)
-// Скрытый калибратор хотспотов: Ctrl + Shift + K
+// СЦЕНА 3: АНАТОМИЯ ВКВБ2Т — 12 ДЕТАЛЕЙ В 4 СМЫСЛОВЫХ ЗОНАХ (v2.2)
+// 1. CAD-сборка 0–100% на 2K спрайтах p01..p12.webp + автотур 1→12
+// 2. 3D-взрыв (exploded_3d.webp) + ResizeObserver радар хотспотов
+// 3. Живой комплект (kit_real.webp на прозрачном стекле) + радар хотспотов
+// 4. Фирменная синька D1–D4 (scheme_dims.webp)
+// Скрытый калибратор хотспотов: Ctrl + Shift + K (с копированием всех 12 точек)
 // ============================================================================
 
 const AnatomyModule = {
-    labMode: 'cad',       // 'cad' | 'photo' | 'dims'
+    labMode: 'cad',       // 'cad' | 'exp3d' | 'photo' | 'dims'
     explodePct: 100,      // 0..100
     selectedId: 1,
     activeZoneId: 'z1',
@@ -15,13 +16,38 @@ const AnatomyModule = {
     calibMode: false,
 
     init() {
+        this.applyAssetConfig();
         this.renderZones();
         this.renderCadSprites();
         this.renderStrip();
         this.bindControls();
-        this.initPhotoRadar();
+        this.initHotspotRadars();
         this.selectPart(1, false);
         this.applyExplode(100);
+    },
+
+    applyAssetConfig() {
+        const assets = window.VKVB2T_DATA && window.VKVB2T_DATA.assets;
+        if (!assets) return;
+
+        if (assets.exploded3d) {
+            const img = document.getElementById('exp3d-img');
+            const wrap = document.getElementById('exp3d-wrap');
+            if (img) img.src = assets.exploded3d.src;
+            if (wrap) wrap.classList.toggle('legacy-black', !assets.exploded3d.transparent);
+        }
+        if (assets.kitReal) {
+            const img = document.getElementById('kit-real-img');
+            const wrap = document.getElementById('kit-photo-wrap');
+            if (img) img.src = assets.kitReal.src;
+            if (wrap) wrap.classList.toggle('legacy-black', !assets.kitReal.transparent);
+        }
+        if (assets.schemeDims) {
+            const img = document.getElementById('dims-img');
+            const wrap = document.getElementById('dims-wrap');
+            if (img) img.src = assets.schemeDims.src;
+            if (wrap) wrap.classList.toggle('blueprint-mode', !!assets.schemeDims.isBlueprint);
+        }
     },
 
     renderZones() {
@@ -160,7 +186,6 @@ const AnatomyModule = {
         this.selectedId = id;
         this.openZone(part.zone);
 
-        // Если сборка 0% и пользователь выбирает внутреннюю деталь (3,4,5,7,8,9), мягко приоткрываем схему
         if (this.labMode === 'cad' && this.explodePct < 35 && [3, 4, 5, 7, 8, 9].includes(id)) {
             this.applyExplode(85);
         }
@@ -231,49 +256,71 @@ const AnatomyModule = {
         this.labMode = mode;
         document.querySelectorAll('[data-lab]').forEach(b => b.classList.toggle('active', b.dataset.lab === mode));
         document.getElementById('cad-viewport').style.display = mode === 'cad' ? 'block' : 'none';
+        document.getElementById('exp3d-wrap').style.display = mode === 'exp3d' ? 'flex' : 'none';
         document.getElementById('kit-photo-wrap').style.display = mode === 'photo' ? 'flex' : 'none';
         document.getElementById('dims-wrap').style.display = mode === 'dims' ? 'flex' : 'none';
         document.getElementById('cad-controls').style.visibility = mode === 'cad' ? 'visible' : 'hidden';
 
         if (mode !== 'cad') this.stopTour();
-        if (mode === 'photo') requestAnimationFrame(() => this.renderPhotoHotspots());
+        if (mode === 'photo' || mode === 'exp3d') {
+            requestAnimationFrame(() => this.renderActiveHotspots());
+        }
     },
 
-    // ResizeObserver-радар для идеального позиционирования хотспотов на kit_real.jpg при любом разрешении
-    initPhotoRadar() {
-        const wrap = document.getElementById('kit-photo-wrap');
-        const img = document.getElementById('kit-real-img');
-        if (!wrap || !img) return;
+    // Универсальный ResizeObserver-радар для обоих фото-режимов (3D-взрыв и Живой комплект)
+    initHotspotRadars() {
+        const configs = [
+            { mode: 'exp3d', wrapId: 'exp3d-wrap',     imgId: 'exp3d-img',    boxId: 'exp3d-hotspots', prop: 'exp3d' },
+            { mode: 'photo', wrapId: 'kit-photo-wrap', imgId: 'kit-real-img', boxId: 'kit-hotspots',   prop: 'kit'   }
+        ];
+        this._radarConfigs = configs;
 
-        const ro = new ResizeObserver(() => {
-            if (this.labMode === 'photo') requestAnimationFrame(() => this.renderPhotoHotspots());
-        });
-        ro.observe(wrap);
-        img.addEventListener('load', () => this.renderPhotoHotspots());
+        configs.forEach(cfg => {
+            const wrap = document.getElementById(cfg.wrapId);
+            const img = document.getElementById(cfg.imgId);
+            if (!wrap || !img) return;
 
-        // Калибровка по клику в режиме Ctrl+Shift+K
-        wrap.addEventListener('click', (e) => {
-            if (!this.calibMode) return;
-            const rect = this.getRenderedImageRect();
-            if (!rect) return;
-            const leftPct = (((e.clientX - rect.x) / rect.w) * 100).toFixed(1);
-            const topPct = (((e.clientY - rect.y) / rect.h) * 100).toFixed(1);
-            const snippet = `kit: { left: ${leftPct}, top: ${topPct} }`;
-            navigator.clipboard && navigator.clipboard.writeText(snippet).catch(() => {});
-            // Сразу переставляем активную точку для мгновенного предпросмотра
-            const p = window.VKVB2T_DATA.parts.find(x => x.id === this.selectedId);
-            if (p) {
-                p.kit.left = Number(leftPct);
-                p.kit.top = Number(topPct);
-                this.renderPhotoHotspots();
-            }
-            window.showToast && window.showToast(`Поз. ${this.selectedId}: ${snippet} (скопировано)`);
+            const ro = new ResizeObserver(() => {
+                if (this.labMode === cfg.mode) requestAnimationFrame(() => this.renderHotspotsFor(cfg));
+            });
+            ro.observe(wrap);
+            img.addEventListener('load', () => {
+                if (this.labMode === cfg.mode) this.renderHotspotsFor(cfg);
+            });
+
+            // Калибровка по клику в режиме Ctrl+Shift+K
+            wrap.addEventListener('click', (e) => {
+                if (!this.calibMode || this.labMode !== cfg.mode) return;
+                const rect = this.getRenderedRect(wrap, img);
+                if (!rect) return;
+                const leftPct = Number((((e.clientX - rect.x) / rect.w) * 100).toFixed(1));
+                const topPct = Number((((e.clientY - rect.y) / rect.h) * 100).toFixed(1));
+                const p = window.VKVB2T_DATA.parts.find(x => x.id === this.selectedId);
+                if (p) {
+                    p[cfg.prop] = { left: leftPct, top: topPct };
+                    this.renderHotspotsFor(cfg);
+                    const snippet = `${cfg.prop}: { left: ${leftPct}, top: ${topPct} }`;
+                    navigator.clipboard && navigator.clipboard.writeText(snippet).catch(() => {});
+                    window.showToast && window.showToast(`Поз. ${this.selectedId} → ${snippet}`);
+                }
+            });
         });
+
+        const copyAllBtn = document.getElementById('btn-copy-all-pts');
+        if (copyAllBtn) {
+            copyAllBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const prop = this.labMode === 'exp3d' ? 'exp3d' : 'kit';
+                const lines = window.VKVB2T_DATA.parts.map(p =>
+                    `// Поз. ${p.id} (${p.short}): ${prop}: { left: ${p[prop].left}, top: ${p[prop].top} }`
+                ).join('\n');
+                navigator.clipboard && navigator.clipboard.writeText(lines).catch(() => {});
+                window.showToast && window.showToast(`Скопированы все 12 точек (${prop}) в буфер!`);
+            });
+        }
     },
 
-    getRenderedImageRect() {
-        const wrap = document.getElementById('kit-photo-wrap');
-        const img = document.getElementById('kit-real-img');
+    getRenderedRect(wrap, img) {
         if (!wrap || !img || !img.naturalWidth || !wrap.clientWidth) return null;
         const cw = wrap.clientWidth, ch = wrap.clientHeight;
         const nw = img.naturalWidth, nh = img.naturalHeight;
@@ -290,18 +337,28 @@ const AnatomyModule = {
         };
     },
 
-    renderPhotoHotspots() {
-        const container = document.getElementById('kit-hotspots');
-        const rect = this.getRenderedImageRect();
+    renderActiveHotspots() {
+        if (!this._radarConfigs) return;
+        const cfg = this._radarConfigs.find(c => c.mode === this.labMode);
+        if (cfg) this.renderHotspotsFor(cfg);
+    },
+
+    renderHotspotsFor(cfg) {
+        const wrap = document.getElementById(cfg.wrapId);
+        const img = document.getElementById(cfg.imgId);
+        const container = document.getElementById(cfg.boxId);
+        const rect = this.getRenderedRect(wrap, img);
         if (!container || !rect) return;
 
         container.innerHTML = '';
         window.VKVB2T_DATA.parts.forEach(p => {
+            const pt = p[cfg.prop];
+            if (!pt) return;
             const pin = document.createElement('div');
             pin.className = 'hotspot-pin' + (p.id === this.selectedId ? ' active' : ' dimmed');
             pin.dataset.part = p.id;
-            pin.style.left = `${rect.ox + (p.kit.left / 100) * rect.w}px`;
-            pin.style.top = `${rect.oy + (p.kit.top / 100) * rect.h}px`;
+            pin.style.left = `${rect.ox + (pt.left / 100) * rect.w}px`;
+            pin.style.top = `${rect.oy + (pt.top / 100) * rect.h}px`;
             pin.title = `Поз. ${p.id}: ${p.name}`;
             pin.innerHTML = `<div class="hotspot-ring"></div><div class="hotspot-core">${p.id}</div>`;
             pin.addEventListener('click', (e) => {
@@ -370,7 +427,9 @@ const AnatomyModule = {
                 this.calibMode = !this.calibMode;
                 const badge = document.getElementById('calib-badge');
                 if (badge) badge.classList.toggle('on', this.calibMode);
-                if (this.calibMode) this.setLabMode('photo');
+                if (this.calibMode && this.labMode !== 'photo' && this.labMode !== 'exp3d') {
+                    this.setLabMode('exp3d');
+                }
                 window.showToast && window.showToast(this.calibMode ? 'Режим калибровки хотспотов ВКЛ' : 'Режим калибровки ВЫКЛ');
             }
         });

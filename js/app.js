@@ -63,8 +63,8 @@ const App = {
         document.getElementById('btn-prev').disabled = idx <= 0;
         document.getElementById('btn-next').textContent = idx < list.length - 1 ? 'Далее →' : 'В начало ↻';
 
-        if (sceneId === 'anatomy' && window.AnatomyModule && window.AnatomyModule.labMode === 'photo') {
-            requestAnimationFrame(() => window.AnatomyModule.renderPhotoHotspots());
+        if (sceneId === 'anatomy' && window.AnatomyModule && (window.AnatomyModule.labMode === 'photo' || window.AnatomyModule.labMode === 'exp3d')) {
+            requestAnimationFrame(() => window.AnatomyModule.renderActiveHotspots());
         }
 
         window.AudioEngine && window.AudioEngine.play(`scene_${sceneId}`, true);
@@ -113,23 +113,35 @@ const App = {
     bindHeroShowcase() {
         const img = document.getElementById('hero-img');
         const box = document.getElementById('hero-showcase');
-        const views = {
-            '3d':     { src: 'img/hero_3d_ex.png', blend: false },
-            'photo1': { src: 'img/hero_photo_1.jpg', blend: true },
-            'photo2': { src: 'img/hero_photo_2.jpg', blend: true }
+        const views = (window.VKVB2T_DATA && window.VKVB2T_DATA.assets && window.VKVB2T_DATA.assets.hero) || {
+            '3d':     { src: 'img/hero_3d_ex.webp',   transparent: true },
+            'photo1': { src: 'img/hero_photo_1.webp', transparent: true },
+            'photo2': { src: 'img/hero_photo_2.webp', transparent: true }
         };
 
+        const applyHeroView = (key, instant = false) => {
+            const v = views[key];
+            if (!v || !img) return;
+            const setSrc = () => {
+                img.src = v.src;
+                img.classList.toggle('blend-black', !v.transparent);
+                img.classList.toggle('is-transparent', !!v.transparent);
+                img.style.opacity = '1';
+            };
+            if (instant) { setSrc(); return; }
+            img.style.opacity = '0';
+            setTimeout(setSrc, 140);
+        };
+
+        // Инициализация первого ракурса напрямую из пульта ассетов
+        applyHeroView('3d', true);
+
         document.querySelectorAll('[data-hero]').forEach(btn => {
+            const v = views[btn.dataset.hero];
+            if (v && v.label) btn.textContent = v.label;
             btn.addEventListener('click', () => {
-                const v = views[btn.dataset.hero];
-                if (!v || !img) return;
                 document.querySelectorAll('[data-hero]').forEach(b => b.classList.toggle('active', b === btn));
-                img.style.opacity = '0';
-                setTimeout(() => {
-                    img.src = v.src;
-                    img.classList.toggle('blend-black', v.blend);
-                    img.style.opacity = '1';
-                }, 140);
+                applyHeroView(btn.dataset.hero, false);
             });
         });
 

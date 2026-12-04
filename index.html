@@ -91,7 +91,7 @@
 
                         <div class="hero-showcase glass tech-frame" id="hero-showcase">
                             <div class="showcase-stage">
-                                <img id="hero-img" class="showcase-img" src="img/hero_3d_ex.png" alt="Взрывозащищённый кабельный ввод ВКВБ2Т ГОФРОМАТИК">
+                                <img id="hero-img" class="showcase-img" src="img/hero_3d_ex.webp" alt="Взрывозащищённый кабельный ввод ВКВБ2Т ГОФРОМАТИК">
                             </div>
                             <div class="showcase-bar">
                                 <div class="view-pills">
@@ -158,8 +158,9 @@
                     <div class="anatomy-toolbar glass">
                         <div class="mode-tabs">
                             <button class="mode-tab active" data-lab="cad">⚙️ CAD-сборка 0–100%</button>
-                            <button class="mode-tab" data-lab="photo">📷 Живой комплект (фото)</button>
-                            <button class="mode-tab" data-lab="dims">📐 Чертёж D1–D4 / S1–S4</button>
+                            <button class="mode-tab" data-lab="exp3d">🧊 3D-взрыв (клик 1–12)</button>
+                            <button class="mode-tab" data-lab="photo">📷 Живой комплект</button>
+                            <button class="mode-tab" data-lab="dims">📐 Синька D1–D4</button>
                         </div>
 
                         <div class="slider-controls" id="cad-controls">
@@ -179,17 +180,25 @@
                         <!-- Центральная сцена -->
                         <div class="lab-center glass tech-frame">
                             <div class="lab-stage" id="lab-stage">
-                                <div class="calib-badge" id="calib-badge">КАЛИБРОВКА ХОТСПОТОВ (Ctrl+Shift+K): кликните на деталь</div>
-                                <!-- Режим 1: CAD-спрайты -->
+                                <div class="calib-badge" id="calib-badge">
+                                    <span>🎯 КАЛИБРОВКА (Ctrl+Shift+K): кликните в центр активной детали</span>
+                                    <button type="button" class="calib-copy-btn" id="btn-copy-all-pts">📋 Скопировать все 12 точек</button>
+                                </div>
+                                <!-- Режим 1: 2K CAD-спрайты 0-100% -->
                                 <div class="cad-viewport" id="cad-viewport"></div>
-                                <!-- Режим 2: Живое фото kit_real.jpg -->
-                                <div class="kit-photo-wrap" id="kit-photo-wrap" style="display:none;">
-                                    <img id="kit-real-img" src="img/kit_real.jpg" alt="Комплект 12 деталей ВКВБ2Т">
+                                <!-- Режим 2: 3D взрыв-схема с кликабельными хотспотами -->
+                                <div class="photo-hotspot-wrap" id="exp3d-wrap" style="display:none;">
+                                    <img id="exp3d-img" src="img/exploded_3d.webp" alt="3D взрыв-схема 12 деталей ВКВБ2Т">
+                                    <div id="exp3d-hotspots"></div>
+                                </div>
+                                <!-- Режим 3: Живое HD-фото комплекта на прозрачном фоне -->
+                                <div class="photo-hotspot-wrap" id="kit-photo-wrap" style="display:none;">
+                                    <img id="kit-real-img" src="img/kit_real.webp" alt="Комплект 12 деталей ВКВБ2Т">
                                     <div id="kit-hotspots"></div>
                                 </div>
-                                <!-- Режим 3: Чертёж размеров -->
-                                <div class="dims-wrap" id="dims-wrap" style="display:none;">
-                                    <img src="img/scheme_dims.jpg" alt="Габаритный чертёж ВКВБ2Т">
+                                <!-- Режим 4: Фирменная синька (Blueprint) D1-D4 -->
+                                <div class="dims-wrap blueprint-mode" id="dims-wrap" style="display:none;">
+                                    <img id="dims-img" src="img/scheme_dims.webp" alt="Габаритный чертёж ВКВБ2Т (синька)">
                                     <div class="dims-legend">
                                         <span class="dim-chip"><b>D1</b> — Входная резьба (M / K)</span>
                                         <span class="dim-chip"><b>D2</b> — Внутр. оболочка кабеля</span>
@@ -419,7 +428,7 @@
 
         <!-- НИЖНЯЯ НАВИГАЦИЯ -->
         <footer class="bottom-bar">
-            <span id="bottom-hint">Стрелки ← / → для переключения сцен · В режиме «Живой комплект» доступна калибровка хотспотов (Ctrl+Shift+K)</span>
+            <span id="bottom-hint">Стрелки ← / → для переключения сцен · В режимах «3D-взрыв» и «Живой комплект» доступна калибровка хотспотов (Ctrl+Shift+K)</span>
             <div class="nav-arrows">
                 <button class="mini-btn" id="btn-prev">← Назад</button>
                 <button class="mini-btn accent" id="btn-next">Далее →</button>

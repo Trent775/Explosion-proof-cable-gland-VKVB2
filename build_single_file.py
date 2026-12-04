@@ -10,7 +10,7 @@ def read_text(rel):
 
 def to_data_uri(rel):
     path = os.path.join(ROOT, rel)
-    mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
+    mime = "image/webp" if path.lower().endswith(".webp") else (mimetypes.guess_type(path)[0] or "application/octet-stream")
     with open(path, "rb") as f:
         b64 = base64.b64encode(f.read()).decode("ascii")
     return f"data:{mime};base64,{b64}"
