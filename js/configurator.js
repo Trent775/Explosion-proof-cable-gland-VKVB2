@@ -1,59 +1,232 @@
 // ============================================================================
 // СЦЕНА 5: КОНФИГУРАТОР 216 АРТИКУЛОВ ВКВБ2Т + ПРЯМАЯ ЗАМЕНА ГОРЭЛТЕХ КОВТВ
-// Прямой поиск по базе VKVB2T_SKUS (216 позиций), копирование в КП, экспорт CSV
+// Фасетная (каскадная) фильтрация без тупиков, группировка резьб M / K / G,
+// динамический коридор Ø D3, копирование в КП и экспорт CSV.
 // ============================================================================
 
 const ConfiguratorModule = {
     filtered: [],
+    selectedSku: null,
     kovtvMat: 'Л',
     kovtvSeal: 'С',
+    facets: null,
+    d3Range: null,
 
     init() {
-        this.populateSelects();
+        this.buildFacetCatalog();
         this.bindEvents();
         this.applyFilters();
         this.renderKovtv();
     },
 
-    populateSelects() {
-        const skus = window.VKVB2T_SKUS || [];
-        const d1s = [...new Set(skus.map(s => s.d1))];
-        const d4s = [...new Set(skus.map(s => s.d4))];
+    // Нормализация поиска: убираем конфликт кириллицы/латиницы (М/M, К/K, х/x) и точки/запятой
+    normalizeText(str) {
+        return String(str || '')
+            .trim()
+            .toLowerCase()
+            .replace(/м/g, 'm')
+            .replace(/к/g, 'k')
+            .replace(/х/g, 'x')
+            .replace(/,/g, '.');
+    },
 
-        const selD1 = document.getElementById('flt-d1');
-        const selD4 = document.getElementById('flt-d4');
-        d1s.forEach(v => {
-            const opt = document.createElement('option');
-            opt.value = v; opt.textContent = v;
-            selD1.appendChild(opt);
-        });
-        d4s.forEach(v => {
-            const opt = document.createElement('option');
-            opt.value = v; opt.textContent = v;
-            selD4.appendChild(opt);
+    buildFacetCatalog() {
+        const skus = window.VKVB2T_SKUS || [];
+        const uniqueBy = (typeField, valField, targetType) => {
+            const seen = new Set();
+            const out = [];
+            skus.forEach(s => {
+                if (s[typeField] === targetType && !seen.has(s[valField])) {
+                    seen.add(s[valField]);
+                    out.push(s[valField]);
+                }
+            });
+            return out;
+        };
+
+        this.facets = {
+            mat: [
+                { value: 'Л', label: 'Л — Латунь никел. (ЛС 59-1)' },
+                { value: 'Н', label: 'Н — Нержавейка (08Х18Н10)' }
+            ],
+            seal: [
+                { value: 'С', label: 'С — Силикон (−60…+130 °C)' },
+                { value: 'Р', label: 'Р — Резина МБС (−40…+100 °C)' }
+            ],
+            d1Groups: [
+                { label: 'Метрическая (M)',      values: uniqueBy('d1Type', 'd1', 'M') },
+                { label: 'Коническая (K / NPT)', values: uniqueBy('d1Type', 'd1', 'K') }
+            ],
+            d4Groups: [
+                { label: 'Метрическая труба (M)',       values: uniqueBy('d4Type', 'd4', 'M') },
+                { label: 'Трубная цилиндрическая (G)',  values: uniqueBy('d4Type', 'd4', 'G') }
+            ]
+        };
+    },
+
+    getFilterState() {
+        const d3Raw = document.getElementById('flt-d3').value;
+        return {
+            mat: document.getElementById('flt-mat').value,
+            seal: document.getElementById('flt-seal').value,
+            d1: document.getElementById('flt-d1').value,
+            d4: document.getElementById('flt-d4').value,
+            d3: d3Raw === '' ? NaN : parseFloat(d3Raw),
+            q: this.normalizeText(document.getElementById('flt-q').value)
+        };
+    },
+
+    filterSkus(state, excludeKey = null) {
+        return (window.VKVB2T_SKUS || []).filter(s => {
+            if (excludeKey !== 'mat'  && state.mat  && s.mat  !== state.mat)  return false;
+            if (excludeKey !== 'seal' && state.seal && s.seal !== state.seal) return false;
+            if (excludeKey !== 'd1'   && state.d1   && s.d1   !== state.d1)   return false;
+            if (excludeKey !== 'd4'   && state.d4   && s.d4   !== state.d4)   return false;
+            if (excludeKey !== 'd3'   && !isNaN(state.d3) && (state.d3 < s.d3Min || state.d3 > s.d3Max)) return false;
+            if (excludeKey !== 'q'    && state.q) {
+                const hay = this.normalizeText(`${s.sku} ${s.name} ${s.d1} ${s.d4}`);
+                if (!hay.includes(state.q)) return false;
+            }
+            return true;
         });
     },
 
-    applyFilters() {
-        const mat = document.getElementById('flt-mat').value;
-        const seal = document.getElementById('flt-seal').value;
-        const d1 = document.getElementById('flt-d1').value;
-        const d4 = document.getElementById('flt-d4').value;
-        const d3Val = parseFloat(document.getElementById('flt-d3').value);
-        const q = document.getElementById('flt-q').value.trim().toLowerCase();
+    createOption(value, text) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = text;
+        opt.style.background = '#0B162C';
+        opt.style.color = '#FFFFFF';
+        return opt;
+    },
 
-        this.filtered = (window.VKVB2T_SKUS || []).filter(s => {
-            if (mat && s.mat !== mat) return false;
-            if (seal && s.seal !== seal) return false;
-            if (d1 && s.d1 !== d1) return false;
-            if (d4 && s.d4 !== d4) return false;
-            if (!isNaN(d3Val) && (d3Val < s.d3Min || d3Val > s.d3Max)) return false;
-            if (q && !(s.sku.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.d1.toLowerCase().includes(q) || s.d4.toLowerCase().includes(q))) return false;
-            return true;
+    rebuildFlatSelect(selectId, allLabel, optionsDef, counts, currentValue) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        sel.innerHTML = '';
+        sel.appendChild(this.createOption('', allLabel));
+
+        optionsDef.forEach(item => {
+            const cnt = counts[item.value] || 0;
+            // Несовместимые опции полностью скрываем (но не сбрасываем выбор, если юзер в процессе ввода D3/поиска)
+            if (cnt > 0 || currentValue === item.value) {
+                sel.appendChild(this.createOption(item.value, `${item.label} (${cnt})`));
+            }
+        });
+        sel.value = currentValue;
+    },
+
+    rebuildGroupedSelect(selectId, baseAllLabel, groupsDef, counts, currentValue) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        sel.innerHTML = '';
+
+        const totalPossible = groupsDef.reduce((sum, g) => sum + g.values.length, 0);
+        const availCount = Object.keys(counts).filter(k => counts[k] > 0).length;
+        const allText = availCount < totalPossible && availCount > 0
+            ? `${baseAllLabel} (${availCount} вар.)`
+            : baseAllLabel;
+        sel.appendChild(this.createOption('', allText));
+
+        let currentIncluded = !currentValue;
+
+        groupsDef.forEach(group => {
+            const visibleVals = group.values.filter(v => (counts[v] || 0) > 0 || currentValue === v);
+            if (!visibleVals.length) return;
+
+            const grp = document.createElement('optgroup');
+            grp.label = group.label;
+            grp.style.background = '#071022';
+            grp.style.color = '#93AACB';
+
+            visibleVals.forEach(v => {
+                const cnt = counts[v] || 0;
+                grp.appendChild(this.createOption(v, `${v} (${cnt})`));
+                if (v === currentValue) currentIncluded = true;
+            });
+            sel.appendChild(grp);
         });
 
-        this.renderSkuTable();
-        this.renderFormula(this.filtered[0] || window.VKVB2T_SKUS[0]);
+        if (!currentIncluded && currentValue) {
+            sel.appendChild(this.createOption(currentValue, `${currentValue} (0)`));
+        }
+        sel.value = currentValue;
+    },
+
+    updateFacets(state) {
+        const countField = (pool, field) => {
+            const map = {};
+            pool.forEach(s => { map[s[field]] = (map[s[field]] || 0) + 1; });
+            return map;
+        };
+
+        this.rebuildFlatSelect(
+            'flt-mat', 'Все (Л и Н)',
+            this.facets.mat,
+            countField(this.filterSkus(state, 'mat'), 'mat'),
+            state.mat
+        );
+        this.rebuildFlatSelect(
+            'flt-seal', 'Все (Р и С)',
+            this.facets.seal,
+            countField(this.filterSkus(state, 'seal'), 'seal'),
+            state.seal
+        );
+        this.rebuildGroupedSelect(
+            'flt-d1', 'Любая D1',
+            this.facets.d1Groups,
+            countField(this.filterSkus(state, 'd1'), 'd1'),
+            state.d1
+        );
+        this.rebuildGroupedSelect(
+            'flt-d4', 'Любая D4',
+            this.facets.d4Groups,
+            countField(this.filterSkus(state, 'd4'), 'd4'),
+            state.d4
+        );
+
+        // Динамический коридор Ø кабеля D3 под выбранные резьбы и параметры
+        const d3Pool = this.filterSkus(state, 'd3');
+        const fltD3 = document.getElementById('flt-d3');
+        if (fltD3) {
+            if (d3Pool.length > 0) {
+                const minD3 = Math.min(...d3Pool.map(s => s.d3Min));
+                const maxD3 = Math.max(...d3Pool.map(s => s.d3Max));
+                this.d3Range = { min: minD3, max: maxD3 };
+                fltD3.min = String(minD3);
+                fltD3.max = String(maxD3);
+                fltD3.placeholder = `${minD3}–${maxD3} мм`;
+            } else {
+                this.d3Range = null;
+                fltD3.min = '7';
+                fltD3.max = '57';
+                fltD3.placeholder = '7–57 мм';
+            }
+        }
+    },
+
+    applyFilters() {
+        const state = this.getFilterState();
+        this.updateFacets(state);
+        this.filtered = this.filterSkus(state, null);
+
+        if (!this.filtered.some(s => s.sku === this.selectedSku)) {
+            this.selectedSku = this.filtered[0] ? this.filtered[0].sku : null;
+        }
+
+        this.renderSkuTable(state);
+        const activeSku = this.filtered.find(s => s.sku === this.selectedSku)
+            || this.filtered[0]
+            || (window.VKVB2T_SKUS && window.VKVB2T_SKUS[0]);
+        this.renderFormula(activeSku);
+    },
+
+    resetFilters() {
+        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-q'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        this.applyFilters();
     },
 
     renderFormula(sku) {
@@ -79,18 +252,31 @@ const ConfiguratorModule = {
         `;
     },
 
-    renderSkuTable() {
+    renderSkuTable(state) {
         const tbody = document.getElementById('sku-tbody');
         const cnt = document.getElementById('sku-count');
         cnt.textContent = `Найдено: ${this.filtered.length} из ${(window.VKVB2T_SKUS || []).length} артикулов`;
 
         if (this.filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.6rem; color:var(--text-muted);">Нет позиций по заданным фильтрам — сбросьте часть условий.</td></tr>`;
+            let hint = 'Нет позиций по заданным фильтрам — сбросьте часть условий.';
+            if (state && !isNaN(state.d3) && this.d3Range) {
+                hint = `Для выбранных параметров доступен наружный Ø кабеля D3: ${this.d3Range.min}–${this.d3Range.max} мм (введено ${state.d3} мм).`;
+            }
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" style="text-align:center; padding:1.6rem; color:var(--text-muted);">
+                        <div>${hint}</div>
+                        <button type="button" class="mini-btn" id="btn-inline-reset" style="margin-top:0.65rem;">Сбросить фильтры</button>
+                    </td>
+                </tr>
+            `;
+            const inlineBtn = document.getElementById('btn-inline-reset');
+            if (inlineBtn) inlineBtn.addEventListener('click', () => this.resetFilters());
             return;
         }
 
         tbody.innerHTML = this.filtered.map(s => `
-            <tr data-sku="${s.sku}">
+            <tr data-sku="${s.sku}" class="${s.sku === this.selectedSku ? 'selected' : ''}">
                 <td class="mono gold" style="font-weight:800;">${s.sku}</td>
                 <td style="font-weight:600;">${s.name}</td>
                 <td class="mono cyan">${s.d1}</td>
@@ -107,7 +293,10 @@ const ConfiguratorModule = {
         tbody.querySelectorAll('tr').forEach(tr => {
             tr.addEventListener('click', () => {
                 const found = this.filtered.find(x => x.sku === tr.dataset.sku);
-                if (found) this.renderFormula(found);
+                if (!found) return;
+                this.selectedSku = found.sku;
+                tbody.querySelectorAll('tr').forEach(r => r.classList.toggle('selected', r === tr));
+                this.renderFormula(found);
             });
         });
 
@@ -128,7 +317,7 @@ const ConfiguratorModule = {
 
     renderKovtv() {
         const tbody = document.getElementById('kovtv-tbody');
-        const q = (document.getElementById('kovtv-search').value || '').trim().toLowerCase();
+        const q = this.normalizeText(document.getElementById('kovtv-search').value || '');
         const skus = window.VKVB2T_SKUS || [];
 
         const rows = window.VKVB2T_DATA.kovtvMap.map(item => {
@@ -144,7 +333,8 @@ const ConfiguratorModule = {
         }).filter(({ item, match }) => {
             if (!match) return false;
             if (!q) return true;
-            return item.kovtv.toLowerCase().includes(q) || match.sku.toLowerCase().includes(q) || match.name.toLowerCase().includes(q);
+            const hay = this.normalizeText(`${item.kovtv} ${match.sku} ${match.name}`);
+            return hay.includes(q);
         });
 
         tbody.innerHTML = rows.map(({ item, match }) => `
@@ -190,18 +380,14 @@ const ConfiguratorModule = {
     },
 
     bindEvents() {
-        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-q'].forEach(id => {
-            document.getElementById(id).addEventListener('input', () => this.applyFilters());
+        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4'].forEach(id => {
             document.getElementById(id).addEventListener('change', () => this.applyFilters());
         });
-
-        document.getElementById('btn-reset-flt').addEventListener('click', () => {
-            ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-q'].forEach(id => {
-                document.getElementById(id).value = '';
-            });
-            this.applyFilters();
+        ['flt-d3', 'flt-q'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => this.applyFilters());
         });
 
+        document.getElementById('btn-reset-flt').addEventListener('click', () => this.resetFilters());
         document.getElementById('btn-export-csv').addEventListener('click', () => this.exportCsv());
 
         document.querySelectorAll('[data-cfgtab]').forEach(btn => {
