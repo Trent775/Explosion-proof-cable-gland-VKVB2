@@ -72,6 +72,8 @@ const ConfiguratorModule = {
             d1: document.getElementById('flt-d1').value,
             d4: document.getElementById('flt-d4').value,
             d3: d3Raw === '' ? NaN : parseFloat(d3Raw),
+            d2: parseFloat(document.getElementById('flt-d2').value),
+            arm: parseFloat(document.getElementById('flt-arm').value),
             q: this.normalizeText(document.getElementById('flt-q').value)
         };
     },
@@ -83,6 +85,9 @@ const ConfiguratorModule = {
             if (excludeKey !== 'd1'   && state.d1   && s.d1   !== state.d1)   return false;
             if (excludeKey !== 'd4'   && state.d4   && s.d4   !== state.d4)   return false;
             if (excludeKey !== 'd3'   && !isNaN(state.d3) && (state.d3 < s.d3Min || state.d3 > s.d3Max)) return false;
+            const inR = (v, r) => { const [a, b] = r.replace(/,/g, '.').split('-').map(parseFloat); return v >= a && v <= b; };
+            if (!isNaN(state.d2) && !inR(state.d2, s.d2)) return false;
+            if (!isNaN(state.arm) && !inR(state.arm, s.armor)) return false;
             if (excludeKey !== 'q'    && state.q) {
                 const hay = this.normalizeText(`${s.sku} ${s.name} ${s.d1} ${s.d4}`);
                 if (!hay.includes(state.q)) return false;
@@ -222,7 +227,7 @@ const ConfiguratorModule = {
     },
 
     resetFilters() {
-        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-q'].forEach(id => {
+        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-d2', 'flt-arm', 'flt-q'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
@@ -339,7 +344,7 @@ const ConfiguratorModule = {
 
         tbody.innerHTML = rows.map(({ item, match }) => `
             <tr>
-                <td class="mono" style="font-weight:800; color:#fff;">${item.kovtv}</td>
+                <td class="mono" style="font-weight:800; color:#fff;">${item.kovtv}<div style="font-weight:400; font-size:0.72rem; color:var(--text-muted);">кабель у КОВТВ: ${({1:'6–12 / 9–17',2:'12–18 / 15–25',3:'18–25 / 21–31',4:'25–31 / 27–37',5:'31–39 / 36–46',6:'39–47 / 45–53'})[(item.kovtv.match(/\d/)||[])[0]] || 'по каталогу'}</div></td>
                 <td class="mono cyan">${match.d1} → ${match.d4}</td>
                 <td class="mono">${match.d2} / ${match.d3}</td>
                 <td class="mono">${match.armor}</td>
@@ -383,7 +388,7 @@ const ConfiguratorModule = {
         ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4'].forEach(id => {
             document.getElementById(id).addEventListener('change', () => this.applyFilters());
         });
-        ['flt-d3', 'flt-q'].forEach(id => {
+        ['flt-d3', 'flt-d2', 'flt-arm', 'flt-q'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => this.applyFilters());
         });
 

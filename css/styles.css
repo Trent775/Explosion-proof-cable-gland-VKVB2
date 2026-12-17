@@ -968,3 +968,9 @@ body:not(.client-mode) .client-only { display: none !important; }
 body.embed-mode .top-bar { padding: 0.48rem 0.9rem; }
 body.embed-mode .brand-sub { display: none; }
 body.embed-mode .scene { padding: 0.75rem 1rem; }
+
+/* v2.4 */
+.stage-btn{white-space:nowrap}
+@media (max-width:1600px){.brand-sub{display:none}.stage-btn{padding-left:.45rem;padding-right:.45rem;font-size:.76rem}}
+@media (max-width:900px){.top-bar{flex-wrap:wrap;height:auto}.mission-nav{order:3;flex:0 0 100%;min-width:0;overflow-x:auto;justify-content:flex-start}.top-controls{margin-left:auto;flex-wrap:wrap}
+.scene-inner,.scene-inner div{min-width:0}#scene-configurator .scene-inner,#scene-configurator .scene-inner>*{max-width:100%;grid-template-columns:minmax(0,1fr)}}
