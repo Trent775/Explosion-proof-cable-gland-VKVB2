@@ -581,8 +581,8 @@ body:not(.client-mode) .client-only { display: none !important; }
     transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
     user-select: none; -webkit-user-drag: none;
 }
-.cad-sprite:hover { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.9)) brightness(1.18); z-index: 30 !important; }
-.cad-sprite.selected { filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.98)) brightness(1.22); z-index: 35 !important; }
+.cad-sprite:hover { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.9)) brightness(1.18); }
+.cad-sprite.selected { filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.98)) brightness(1.22); }
 .cad-sprite.muted { opacity: 0.32; }
 .cad-part-pill {
     position: absolute; bottom: -18px; transform: translateX(-50%);

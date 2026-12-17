@@ -157,7 +157,10 @@ const AnatomyModule = {
             const curX = p.ax + (p.ex - p.ax) * t;
             const img = document.querySelector(`.cad-sprite[data-part="${p.id}"]`);
             const pill = document.querySelector(`.cad-part-pill[data-pill="${p.id}"]`);
-            if (img) img.style.left = `${(curX / canvasW) * 100}%`;
+            if (img) {
+                img.style.left = `${(curX / canvasW) * 100}%`;
+                img.classList.toggle('muted', this.explodePct >= 30 && p.id !== this.selectedId);
+            }
             if (pill) {
                 pill.style.left = `${((curX + p.w / 2) / canvasW) * 100}%`;
                 pill.style.opacity = t < 0.2 ? '0' : '1';
