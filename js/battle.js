@@ -71,7 +71,7 @@ const BattleModule = {
         const box = document.getElementById('comp-battlecard');
         box.innerHTML = `
             <div>
-                <div class="detail-lbl" style="color:var(--emerald);">СИЛЬНАЯ ПОЗИЦИЯ ЗЭТА ПРОТИВ «${c.name}»</div>
+                <div class="detail-lbl" style="color:var(--emerald);">${c.isOurs ? 'КЛЮЧЕВЫЕ ПРЕИМУЩЕСТВА ВКВБ2Т (АО «ЗЭТА»)' : `СИЛЬНАЯ ПОЗИЦИЯ ЗЭТА ПРОТИВ «${c.name}»`}</div>
                 <div class="detail-txt">${c.win}</div>
             </div>
             <div style="border-left:1px solid var(--border); padding-left:0.85rem;">

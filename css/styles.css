@@ -906,3 +906,65 @@ body:not(.client-mode) .client-only { display: none !important; }
     .objections-col, .client-grid, .eco-banner { grid-template-columns: 1fr; }
     .climate-tabs { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Динамические номера деталей на разрезе Сцены 2 («Физика и климат») */
+.cutaway-part-badge {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.55);
+    width: 1.55rem;
+    height: 1.55rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    background: var(--lit-color, var(--ex-gold));
+    color: #061022;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 16px var(--lit-color, var(--ex-gold-glow)), 0 3px 8px rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 25;
+    cursor: default;
+    user-select: none;
+    transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+.cutaway-part-badge.lit {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+}
+.cutaway-part-badge.lit:hover {
+    transform: translate(-50%, -50%) scale(1.18);
+    z-index: 40;
+}
+.cutaway-part-badge::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: rgba(5, 12, 28, 0.96);
+    color: #F8FAFC;
+    border: 1px solid var(--lit-color, var(--cyan));
+    border-radius: 7px;
+    padding: 0.24rem 0.55rem;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+}
+.cutaway-part-badge.pos-bottom::after { bottom: calc(100% + 6px); }
+.cutaway-part-badge.pos-top::after    { top: calc(100% + 6px); }
+.cutaway-part-badge.tip-right::after  { left: auto; right: -4px; transform: none; }
+.cutaway-part-badge.tip-left::after   { left: -4px; transform: none; }
+.cutaway-part-badge.lit:hover::after  { opacity: 1; }
+
+/* Embed-режим для встраивания в Skillspace (?embed=1) */
+body.embed-mode .top-bar { padding: 0.48rem 0.9rem; }
+body.embed-mode .brand-sub { display: none; }
+body.embed-mode .scene { padding: 0.75rem 1rem; }

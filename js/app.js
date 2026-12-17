@@ -33,6 +33,14 @@ const App = {
         this.bindHeroShowcase();
         this.bindTopControls();
         this.bindGlassSpotlight();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('embed') === '1') {
+            document.body.classList.add('embed-mode');
+        }
+        if (params.get('mode') === 'client') {
+            this.setClientMode(true);
+        }
+
 
 
         // Поддержка прямых закладок, например index.html#configurator
@@ -76,7 +84,7 @@ const App = {
         document.querySelectorAll('.mode-pill').forEach(p => {
             p.classList.toggle('active', (p.dataset.mode === 'client') === isClient);
         });
-        document.getElementById('stage6-label').textContent = isClient ? 'Отрасли и BIM' : 'Кейсы продаж';
+        document.getElementById('stage6-label').textContent = isClient ? 'Отрасли и 3D' : 'Кейсы продаж';
 
         if (isClient && this.currentScene === 'battle') {
             this.goTo('configurator');

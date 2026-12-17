@@ -8,7 +8,7 @@ const ConfiguratorModule = {
     filtered: [],
     selectedSku: null,
     kovtvMat: 'Л',
-    kovtvSeal: 'С',
+    kovtvSeal: 'Р',
     facets: null,
     d3Range: null,
 

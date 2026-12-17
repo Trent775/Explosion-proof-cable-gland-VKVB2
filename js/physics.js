@@ -1,6 +1,7 @@
 // ============================================================================
-// СЦЕНА 2: ФИЗИКА ЗАДАЧИ И КЛИМАТИЧЕСКИЙ КОНФИГУРАТОР
-// Подсветка активных деталей на реальном разрезе Схема 1.jpg + выбор среды
+// СЦЕНА 2: ФИЗИКА ЗАДАЧИ И КЛИМАТИЧЕСКИЙ КОНФИГУРАТОР (v2.3)
+// Подсветка активных деталей на разрезе + динамические номера в кружках
+// с разведением тонких деталей (поз. 2, поз. 8) по вертикали и тултипами.
 // ============================================================================
 
 const PhysicsModule = {
@@ -20,6 +21,11 @@ const PhysicsModule = {
         if (!box) return;
         const { canvasW, canvasH } = window.VKVB2T_DATA.meta;
         box.innerHTML = '';
+
+        // Тонких соседей (поз. 2 O-ring и поз. 8 Заглушка) ставим сверху, остальные — снизу,
+        // чтобы кружки номеров никогда не перекрывали друг друга даже на 13" экране.
+        const topPlacedIds = new Set([2, 8]);
+
         window.VKVB2T_DATA.parts.forEach(p => {
             const img = document.createElement('img');
             img.src = p.file;
@@ -33,6 +39,20 @@ const PhysicsModule = {
             img.style.zIndex = p.z;
             img.title = `Поз. ${p.id}: ${p.name}`;
             box.appendChild(img);
+
+            const badge = document.createElement('span');
+            const isTop = topPlacedIds.has(p.id);
+            const cxPct = ((p.ex + p.w / 2) / canvasW) * 100;
+            const alignCls = cxPct > 84 ? 'tip-right' : (cxPct < 16 ? 'tip-left' : '');
+
+            badge.className = `cutaway-part-badge ${isTop ? 'pos-top' : 'pos-bottom'} ${alignCls}`.trim();
+            badge.dataset.partId = p.id;
+            badge.dataset.tip = `Поз. ${p.id}: ${p.name}`;
+            badge.textContent = p.id;
+            badge.title = `Поз. ${p.id}: ${p.name}`;
+            badge.style.left = `${cxPct}%`;
+            badge.style.top = isTop ? '13%' : '87%';
+            box.appendChild(badge);
         });
     },
 
@@ -77,6 +97,13 @@ const PhysicsModule = {
             const isLit = layer.highlightParts.includes(pid);
             el.classList.toggle('lit', isLit);
             el.classList.toggle('dimmed', !isLit);
+            el.style.setProperty('--lit-color', layer.color);
+        });
+
+        document.querySelectorAll('#phys-cutaway .cutaway-part-badge').forEach(el => {
+            const pid = Number(el.dataset.partId);
+            const isLit = layer.highlightParts.includes(pid);
+            el.classList.toggle('lit', isLit);
             el.style.setProperty('--lit-color', layer.color);
         });
 
