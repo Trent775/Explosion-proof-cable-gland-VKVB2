@@ -814,8 +814,41 @@ body:not(.client-mode) .client-only { display: none !important; }
 .code-seg.cyan-seg { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.22); }
 .code-dash { color: var(--text-muted); font-family: var(--font-mono); }
 
-.cfg-filters { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)) auto; gap: 0.65rem; padding: 0.9rem 1.05rem; align-items: end; flex-shrink: 0; }
-.flt-group { display: flex; flex-direction: column; gap: 0.28rem; }
+.cfg-filters {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.55rem 0.65rem;
+    padding: 0.78rem 1rem;
+    align-items: end;
+    flex-shrink: 0;
+}
+.cfg-filters .flt-sel { grid-column: span 3; }
+.cfg-filters .flt-dim { grid-column: span 2; }
+.cfg-filters .flt-search { grid-column: span 4; }
+.cfg-filters .flt-actions {
+    grid-column: span 2;
+    display: flex;
+    gap: 0.4rem;
+    justify-content: flex-end;
+}
+.cfg-filters .flt-actions .mini-btn { flex: 1; text-align: center; padding: 0.5rem 0.45rem; }
+.kovtv-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.55rem;
+    padding: 0.48rem 0.78rem;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    border-left: 3px solid var(--ex-gold);
+    color: #FDE68A;
+    font-size: 0.77rem;
+    line-height: 1.35;
+}
+.flt-group { display: flex; flex-direction: column; gap: 0.26rem; min-width: 0; }
 .flt-group label { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .flt-group select, .flt-group input {
     background: rgba(6, 14, 30, 0.66); border: 1px solid var(--border-strong); color: #fff;
@@ -895,16 +928,30 @@ body:not(.client-mode) .client-only { display: none !important; }
 }
 .calib-copy-btn:hover { transform: scale(1.04); }
 
+@media (max-width: 1600px) {
+    .brand-sub { display: none; }
+    .stage-btn { padding: 0.42rem 0.62rem; font-size: 0.76rem; }
+}
 @media (max-width: 1180px) {
     .hero-grid, .physics-layout, .battle-grid, .sim-grid { grid-template-columns: 1fr; }
     .anatomy-workspace { grid-template-columns: 240px 1fr 310px; }
-    .cfg-filters { grid-template-columns: repeat(3, 1fr); }
+    .cfg-filters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .cfg-filters .flt-sel { grid-column: span 3; }
+    .cfg-filters .flt-dim { grid-column: span 2; }
+    .cfg-filters .flt-search { grid-column: span 4; }
+    .cfg-filters .flt-actions { grid-column: span 2; }
     .climate-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
+    .top-bar { flex-wrap: wrap; height: auto; gap: 0.55rem; }
+    .mission-nav { order: 3; flex: 0 0 100%; min-width: 0; justify-content: flex-start; }
+    .top-controls { margin-left: auto; flex-wrap: wrap; }
     .anatomy-workspace { grid-template-columns: 1fr; overflow-y: auto; }
     .objections-col, .client-grid, .eco-banner { grid-template-columns: 1fr; }
     .climate-tabs { grid-template-columns: repeat(2, 1fr); }
+    .cfg-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cfg-filters .flt-sel, .cfg-filters .flt-dim { grid-column: span 1; }
+    .cfg-filters .flt-search, .cfg-filters .flt-actions { grid-column: 1 / -1; }
 }
 
 /* Динамические номера деталей на разрезе Сцены 2 («Физика и климат») */
@@ -968,9 +1015,3 @@ body:not(.client-mode) .client-only { display: none !important; }
 body.embed-mode .top-bar { padding: 0.48rem 0.9rem; }
 body.embed-mode .brand-sub { display: none; }
 body.embed-mode .scene { padding: 0.75rem 1rem; }
-
-/* v2.4 */
-.stage-btn{white-space:nowrap}
-@media (max-width:1600px){.brand-sub{display:none}.stage-btn{padding-left:.45rem;padding-right:.45rem;font-size:.76rem}}
-@media (max-width:900px){.top-bar{flex-wrap:wrap;height:auto}.mission-nav{order:3;flex:0 0 100%;min-width:0;overflow-x:auto;justify-content:flex-start}.top-controls{margin-left:auto;flex-wrap:wrap}
-.scene-inner,.scene-inner div{min-width:0}#scene-configurator .scene-inner,#scene-configurator .scene-inner>*{max-width:100%;grid-template-columns:minmax(0,1fr)}}

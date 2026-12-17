@@ -1,7 +1,9 @@
 // ============================================================================
-// СЦЕНА 5: КОНФИГУРАТОР 216 АРТИКУЛОВ ВКВБ2Т + ПРЯМАЯ ЗАМЕНА ГОРЭЛТЕХ КОВТВ
-// Фасетная (каскадная) фильтрация без тупиков, группировка резьб M / K / G,
-// динамический коридор Ø D3, копирование в КП и экспорт CSV.
+// СЦЕНА 5: КОНФИГУРАТОР 216 АРТИКУЛОВ ВКВБ2Т + ПРЯМАЯ ЗАМЕНА ГОРЭЛТЕХ КОВТВ (v2.4)
+// Полная фасетная (каскадная) фильтрация без тупиков:
+//   - Материал (Л / Н), Уплотнитель (С / Р), Вход D1 (M / K), Труба D4 (M / G)
+//   - Внутр. Ø D2, Толщина брони B, Наруж. Ø D3 с динамическими коридорами
+//   - Нормализация кириллицы/латиницы, сравнение диапазонов КОВТВ, КП и CSV
 // ============================================================================
 
 const ConfiguratorModule = {
@@ -10,13 +12,26 @@ const ConfiguratorModule = {
     kovtvMat: 'Л',
     kovtvSeal: 'Р',
     facets: null,
-    d3Range: null,
+    ranges: { d2: null, arm: null, d3: null },
 
     init() {
+        this.hydrateNumericBounds();
         this.buildFacetCatalog();
         this.bindEvents();
         this.applyFilters();
         this.renderKovtv();
+    },
+
+    // Один раз предвычисляем числовые границы толщины брони (armorMin / armorMax),
+    // чтобы не парсить строки на каждый ввод символа
+    hydrateNumericBounds() {
+        (window.VKVB2T_SKUS || []).forEach(s => {
+            if (typeof s.armorMin !== 'number' || typeof s.armorMax !== 'number') {
+                const parts = String(s.armor || '').replace(/,/g, '.').split('-').map(parseFloat);
+                s.armorMin = !isNaN(parts[0]) ? parts[0] : 0;
+                s.armorMax = !isNaN(parts[1]) ? parts[1] : s.armorMin;
+            }
+        });
     },
 
     // Нормализация поиска: убираем конфликт кириллицы/латиницы (М/M, К/K, х/x) и точки/запятой
@@ -28,6 +43,10 @@ const ConfiguratorModule = {
             .replace(/к/g, 'k')
             .replace(/х/g, 'x')
             .replace(/,/g, '.');
+    },
+
+    formatNum(val) {
+        return String(val).replace('.', ',');
     },
 
     buildFacetCatalog() {
@@ -64,17 +83,22 @@ const ConfiguratorModule = {
         };
     },
 
+    parseOptionalNum(id) {
+        const el = document.getElementById(id);
+        if (!el || el.value === '') return NaN;
+        return parseFloat(el.value);
+    },
+
     getFilterState() {
-        const d3Raw = document.getElementById('flt-d3').value;
         return {
-            mat: document.getElementById('flt-mat').value,
+            mat:  document.getElementById('flt-mat').value,
             seal: document.getElementById('flt-seal').value,
-            d1: document.getElementById('flt-d1').value,
-            d4: document.getElementById('flt-d4').value,
-            d3: d3Raw === '' ? NaN : parseFloat(d3Raw),
-            d2: parseFloat(document.getElementById('flt-d2').value),
-            arm: parseFloat(document.getElementById('flt-arm').value),
-            q: this.normalizeText(document.getElementById('flt-q').value)
+            d1:   document.getElementById('flt-d1').value,
+            d4:   document.getElementById('flt-d4').value,
+            d2:   this.parseOptionalNum('flt-d2'),
+            arm:  this.parseOptionalNum('flt-arm'),
+            d3:   this.parseOptionalNum('flt-d3'),
+            q:    this.normalizeText(document.getElementById('flt-q').value)
         };
     },
 
@@ -84,10 +108,9 @@ const ConfiguratorModule = {
             if (excludeKey !== 'seal' && state.seal && s.seal !== state.seal) return false;
             if (excludeKey !== 'd1'   && state.d1   && s.d1   !== state.d1)   return false;
             if (excludeKey !== 'd4'   && state.d4   && s.d4   !== state.d4)   return false;
-            if (excludeKey !== 'd3'   && !isNaN(state.d3) && (state.d3 < s.d3Min || state.d3 > s.d3Max)) return false;
-            const inR = (v, r) => { const [a, b] = r.replace(/,/g, '.').split('-').map(parseFloat); return v >= a && v <= b; };
-            if (!isNaN(state.d2) && !inR(state.d2, s.d2)) return false;
-            if (!isNaN(state.arm) && !inR(state.arm, s.armor)) return false;
+            if (excludeKey !== 'd2'   && !isNaN(state.d2)  && (state.d2  < s.d2Min    || state.d2  > s.d2Max))    return false;
+            if (excludeKey !== 'arm'  && !isNaN(state.arm) && (state.arm < s.armorMin || state.arm > s.armorMax)) return false;
+            if (excludeKey !== 'd3'   && !isNaN(state.d3)  && (state.d3  < s.d3Min    || state.d3  > s.d3Max))    return false;
             if (excludeKey !== 'q'    && state.q) {
                 const hay = this.normalizeText(`${s.sku} ${s.name} ${s.d1} ${s.d4}`);
                 if (!hay.includes(state.q)) return false;
@@ -113,7 +136,6 @@ const ConfiguratorModule = {
 
         optionsDef.forEach(item => {
             const cnt = counts[item.value] || 0;
-            // Несовместимые опции полностью скрываем (но не сбрасываем выбор, если юзер в процессе ввода D3/поиска)
             if (cnt > 0 || currentValue === item.value) {
                 sel.appendChild(this.createOption(item.value, `${item.label} (${cnt})`));
             }
@@ -158,6 +180,24 @@ const ConfiguratorModule = {
         sel.value = currentValue;
     },
 
+    updateNumericCorridor(inputId, rangeKey, pool, minField, maxField, fallbackMin, fallbackMax) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        if (pool.length > 0) {
+            const minV = Math.min(...pool.map(s => s[minField]));
+            const maxV = Math.max(...pool.map(s => s[maxField]));
+            this.ranges[rangeKey] = { min: minV, max: maxV };
+            el.min = String(minV);
+            el.max = String(maxV);
+            el.placeholder = `${this.formatNum(minV)}–${this.formatNum(maxV)} мм`;
+        } else {
+            this.ranges[rangeKey] = null;
+            el.min = String(fallbackMin);
+            el.max = String(fallbackMax);
+            el.placeholder = `${this.formatNum(fallbackMin)}–${this.formatNum(fallbackMax)} мм`;
+        }
+    },
+
     updateFacets(state) {
         const countField = (pool, field) => {
             const map = {};
@@ -190,24 +230,10 @@ const ConfiguratorModule = {
             state.d4
         );
 
-        // Динамический коридор Ø кабеля D3 под выбранные резьбы и параметры
-        const d3Pool = this.filterSkus(state, 'd3');
-        const fltD3 = document.getElementById('flt-d3');
-        if (fltD3) {
-            if (d3Pool.length > 0) {
-                const minD3 = Math.min(...d3Pool.map(s => s.d3Min));
-                const maxD3 = Math.max(...d3Pool.map(s => s.d3Max));
-                this.d3Range = { min: minD3, max: maxD3 };
-                fltD3.min = String(minD3);
-                fltD3.max = String(maxD3);
-                fltD3.placeholder = `${minD3}–${maxD3} мм`;
-            } else {
-                this.d3Range = null;
-                fltD3.min = '7';
-                fltD3.max = '57';
-                fltD3.placeholder = '7–57 мм';
-            }
-        }
+        // Динамические коридоры для всех 3 числовых параметров кабеля и брони
+        this.updateNumericCorridor('flt-d2',  'd2',  this.filterSkus(state, 'd2'),  'd2Min',    'd2Max',    3, 51);
+        this.updateNumericCorridor('flt-arm', 'arm', this.filterSkus(state, 'arm'), 'armorMin', 'armorMax', 0, 2.5);
+        this.updateNumericCorridor('flt-d3',  'd3',  this.filterSkus(state, 'd3'),  'd3Min',    'd3Max',    7, 57);
     },
 
     applyFilters() {
@@ -227,7 +253,7 @@ const ConfiguratorModule = {
     },
 
     resetFilters() {
-        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d3', 'flt-d2', 'flt-arm', 'flt-q'].forEach(id => {
+        ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4', 'flt-d2', 'flt-arm', 'flt-d3', 'flt-q'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = '';
         });
@@ -257,20 +283,30 @@ const ConfiguratorModule = {
         `;
     },
 
+    buildEmptyHint(state) {
+        if (!state) return 'Нет позиций по заданным фильтрам — сбросьте часть условий.';
+        const checks = [
+            { val: state.d2,  rng: this.ranges.d2,  name: 'внутренний Ø кабеля D2' },
+            { val: state.arm, rng: this.ranges.arm, name: 'толщина брони B' },
+            { val: state.d3,  rng: this.ranges.d3,  name: 'наружный Ø кабеля D3' }
+        ];
+        const missed = checks.find(c => !isNaN(c.val) && c.rng && (c.val < c.rng.min || c.val > c.rng.max));
+        if (missed) {
+            return `Для выбранных параметров доступен ${missed.name}: ${this.formatNum(missed.rng.min)}–${this.formatNum(missed.rng.max)} мм (введено ${this.formatNum(missed.val)} мм).`;
+        }
+        return 'Нет позиций по заданным фильтрам — сбросьте часть условий.';
+    },
+
     renderSkuTable(state) {
         const tbody = document.getElementById('sku-tbody');
         const cnt = document.getElementById('sku-count');
         cnt.textContent = `Найдено: ${this.filtered.length} из ${(window.VKVB2T_SKUS || []).length} артикулов`;
 
         if (this.filtered.length === 0) {
-            let hint = 'Нет позиций по заданным фильтрам — сбросьте часть условий.';
-            if (state && !isNaN(state.d3) && this.d3Range) {
-                hint = `Для выбранных параметров доступен наружный Ø кабеля D3: ${this.d3Range.min}–${this.d3Range.max} мм (введено ${state.d3} мм).`;
-            }
             tbody.innerHTML = `
                 <tr>
                     <td colspan="10" style="text-align:center; padding:1.6rem; color:var(--text-muted);">
-                        <div>${hint}</div>
+                        <div>${this.buildEmptyHint(state)}</div>
                         <button type="button" class="mini-btn" id="btn-inline-reset" style="margin-top:0.65rem;">Сбросить фильтры</button>
                     </td>
                 </tr>
@@ -344,7 +380,10 @@ const ConfiguratorModule = {
 
         tbody.innerHTML = rows.map(({ item, match }) => `
             <tr>
-                <td class="mono" style="font-weight:800; color:#fff;">${item.kovtv}<div style="font-weight:400; font-size:0.72rem; color:var(--text-muted);">кабель у КОВТВ: ${({1:'6–12 / 9–17',2:'12–18 / 15–25',3:'18–25 / 21–31',4:'25–31 / 27–37',5:'31–39 / 36–46',6:'39–47 / 45–53'})[(item.kovtv.match(/\d/)||[])[0]] || 'по каталогу'}</div></td>
+                <td class="mono" style="font-weight:800; color:#fff;">
+                    <div>${item.kovtv}</div>
+                    <div style="font-weight:500; font-size:0.71rem; color:var(--text-muted); margin-top:0.15rem;">кабель КОВТВ: ${item.kovtvCable || 'по каталогу'}</div>
+                </td>
                 <td class="mono cyan">${match.d1} → ${match.d4}</td>
                 <td class="mono">${match.d2} / ${match.d3}</td>
                 <td class="mono">${match.armor}</td>
@@ -388,7 +427,7 @@ const ConfiguratorModule = {
         ['flt-mat', 'flt-seal', 'flt-d1', 'flt-d4'].forEach(id => {
             document.getElementById(id).addEventListener('change', () => this.applyFilters());
         });
-        ['flt-d3', 'flt-d2', 'flt-arm', 'flt-q'].forEach(id => {
+        ['flt-d2', 'flt-arm', 'flt-d3', 'flt-q'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => this.applyFilters());
         });
 
